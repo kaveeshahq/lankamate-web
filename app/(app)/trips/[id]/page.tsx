@@ -115,6 +115,13 @@ export default function TripDetailPage({
         )}
       </motion.div>
 
+      <Link
+  href={`/trips/${id}/budget`}
+  className="text-primary hover:text-primary/80 mt-4 inline-flex items-center gap-1 text-sm font-medium"
+>
+  View budget breakdown →
+</Link>
+
       <div className="mt-10">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold tracking-tight">Your itinerary</h2>

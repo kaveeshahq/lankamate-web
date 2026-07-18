@@ -1,49 +1,53 @@
 "use client";
 
-import { useAuthStore } from "@/store/auth-store";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { useTrips } from "@/features/trips/hooks/use-trips";
+import { TripCard } from "@/features/trips/components/trip-card";
+import { TripsEmptyState } from "@/features/trips/components/trips-empty-state";
+import { DashboardHero } from "@/features/dashboard/components/dashboard-hero";
+import { DashboardStats } from "@/features/dashboard/components/dashboard-stats";
 
 export default function DashboardPage() {
-  const user = useAuthStore((s) => s.user);
+  const { data: trips, isLoading } = useTrips();
+  const recent = (trips ?? []).slice(0, 3);
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-12">
-      <div className="flex items-end justify-between">
-        <div>
-          <p className="text-muted-foreground text-sm">
-            {greeting()}, welcome back
-          </p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-            {user?.name ?? "Traveller"}
-          </h1>
-        </div>
-        <Button>
-          <Link href="/trips/new">
-            <Plus className="mr-1 size-4" />
-            Plan a trip
-          </Link>
-        </Button>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-10 px-6 py-8">
+      <DashboardHero />
 
-      <div className="bg-card mt-10 rounded-2xl border p-8">
-        <p className="text-lg font-medium">Your journey starts here.</p>
-        <p className="text-muted-foreground mt-2 max-w-md">
-          Create a trip and let LankaMate build a personalized, day-by-day
-          itinerary tailored to your interests, budget, and pace.
-        </p>
-        <Button className="mt-6" variant="secondary">
-          <Link href="/trips">View my trips</Link>
-        </Button>
+      {trips && trips.length > 0 && <DashboardStats trips={trips} />}
+
+      <div>
+        <div className="mb-6 flex items-center justify-between">
+          <h2 className="text-2xl font-bold tracking-tight">Recent trips</h2>
+          {trips && trips.length > 0 && (
+            <Link
+              href="/trips"
+              className="text-primary hover:text-primary/80 inline-flex items-center gap-1 text-sm font-medium"
+            >
+              View all
+              <ArrowRight className="size-4" />
+            </Link>
+          )}
+        </div>
+
+        {isLoading ? (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="bg-muted/50 h-52 animate-pulse rounded-2xl" />
+            ))}
+          </div>
+        ) : recent.length === 0 ? (
+          <TripsEmptyState />
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {recent.map((trip, i) => (
+              <TripCard key={trip.id} trip={trip} index={i} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
-}
-
-function greeting(): string {
-  const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 18) return "Good afternoon";
-  return "Good evening";
 }
