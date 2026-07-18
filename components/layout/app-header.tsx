@@ -10,6 +10,8 @@ import { MapPin, LogOut } from "lucide-react";
 const NAV = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/trips", label: "My Trips" },
+  { href: "/culture", label: "Culture" },
+  { href: "/emergency", label: "Emergency" },
 ];
 
 export function AppHeader() {
