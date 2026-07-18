@@ -2,25 +2,34 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { MapPin, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useAuthStore } from "@/store/auth-store";
 
 const LINKS = [
-  { label: "Explore", href: "#explore" },
-  { label: "Destinations", href: "#destinations" },
-  { label: "Experiences", href: "#experiences" },
-  { label: "Trip Planner", href: "#planner" },
-  { label: "Guides", href: "#guides" },
+  { label: "Explore", href: "/#explore" },
+  { label: "Destinations", href: "/#destinations" },
+  { label: "Experiences", href: "/#experiences" },
+  { label: "Trip Planner", href: "/#planner" },
+  { label: "Guides", href: "/#guides" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export function MarketingNavbar() {
-  const [scrolled, setScrolled] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
+  // Only the landing page has a full-bleed hero behind the navbar.
+  const hasHero = pathname === "/";
+  // Transparent (white text) only when over a hero and not yet scrolled.
+  const transparent = hasHero && atTop;
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setAtTop(window.scrollY <= 40);
+    onScroll();
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -31,42 +40,33 @@ export function MarketingNavbar() {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "border-white/10 bg-white/80 border-b shadow-sm backdrop-blur-lg"
-          : "bg-transparent"
+        transparent
+          ? "bg-transparent"
+          : "border-border/40 bg-white/85 border-b shadow-sm backdrop-blur-lg"
       }`}
     >
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-6 py-4">
         <Link href="/" className="flex items-center gap-2">
-          <span
-            className={`flex size-9 items-center justify-center rounded-xl transition-colors ${
-              scrolled ? "bg-primary text-white" : "bg-white/20 text-white backdrop-blur"
-            }`}
-          >
-            <MapPin className="size-5" />
-          </span>
-          <span
-            className={`text-xl font-bold tracking-tight transition-colors ${
-              scrolled ? "text-foreground" : "text-white"
-            }`}
-          >
-            LankaMate
-          </span>
+          <img
+            src={transparent ? "/logo-horizontal-white.svg" : "/logo-horizontal.svg"}
+            alt="LankaMate"
+            className="h-9 w-auto"
+          />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex">
           {LINKS.map((l) => (
-            <a
+            <Link
               key={l.href}
               href={l.href}
               className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                scrolled
-                  ? "text-muted-foreground hover:text-primary hover:bg-primary/5"
-                  : "text-white/90 hover:bg-white/10 hover:text-white"
+                transparent
+                  ? "text-white/90 hover:bg-white/10 hover:text-white"
+                  : "text-muted-foreground hover:text-primary hover:bg-primary/5"
               }`}
             >
               {l.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -74,7 +74,7 @@ export function MarketingNavbar() {
           <Link
             href={isAuthenticated ? "/dashboard" : "/login"}
             className={`text-sm font-medium transition-colors ${
-              scrolled ? "text-foreground hover:text-primary" : "text-white"
+              transparent ? "text-white" : "text-foreground hover:text-primary"
             }`}
           >
             {isAuthenticated ? "Dashboard" : "Sign in"}
@@ -88,7 +88,7 @@ export function MarketingNavbar() {
         </div>
 
         <button
-          className={`lg:hidden ${scrolled ? "text-foreground" : "text-white"}`}
+          className={`lg:hidden ${transparent ? "text-white" : "text-foreground"}`}
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle menu"
         >
@@ -104,14 +104,14 @@ export function MarketingNavbar() {
         >
           <nav className="flex flex-col gap-1 px-6 py-4">
             {LINKS.map((l) => (
-              <a
+              <Link
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
                 className="text-foreground hover:bg-muted rounded-lg px-3 py-2.5 text-sm font-medium"
               >
                 {l.label}
-              </a>
+              </Link>
             ))}
             <Link
               href={isAuthenticated ? "/trips/new" : "/register"}

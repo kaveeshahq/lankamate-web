@@ -118,12 +118,12 @@ export const TESTIMONIALS: Testimonial[] = [
 
 /** Instagram-style traveller photo grid. */
 export const TRAVELLER_PHOTOS: { src: string; alt: string }[] = [
-  { src: "/gallery/1.jpg", alt: "Nine Arch Bridge" },
-  { src: "/gallery/2.jpg", alt: "Sigiriya rock" },
-  { src: "/gallery/3.jpg", alt: "Beach sunset" },
-  { src: "/gallery/4.jpg", alt: "Tea plantation" },
+  { src: "/gallery/1.png", alt: "Nine Arch Bridge" },
+  { src: "/gallery/2.png", alt: "Sigiriya rock" },
+  { src: "/gallery/3.png", alt: "Beach sunset" },
+  { src: "/gallery/4.png", alt: "Tea plantation" },
   { src: "/gallery/5.jpg", alt: "Elephant safari" },
   { src: "/gallery/6.jpg", alt: "Temple detail" },
-  { src: "/gallery/7.jpg", alt: "Surfer at sunrise" },
-  { src: "/gallery/8.jpg", alt: "Street food stall" },
+  { src: "/gallery/7.webp", alt: "Surfer at sunrise" },
+  { src: "/gallery/8.webp", alt: "Street food stall" },
 ];

@@ -96,6 +96,27 @@ export const EXPERIENCES: Experience[] = [
     reviews: 540,
     image: "/experiences/diving.jpg",
   },
+  {
+    id: "turtles",
+    name: "Sea Turtle Hatchery",
+    blurb: "Meet rescued turtles and release hatchlings at Kosgoda.",
+    duration: "2 hours",
+    price: 10,
+    rating: 4.6,
+    reviews: 680,
+    image: "/experiences/turtles.jpg",
+  },
+  {
+    id: "balloon",
+    name: "Hot Air Balloon over Sigiriya",
+    blurb: "Drift above the Lion Rock and jungle at sunrise.",
+    duration: "3 hours",
+    price: 210,
+    rating: 4.9,
+    reviews: 420,
+    image: "/experiences/balloon.jpg",
+    tag: "Nov – Apr",
+  },
 ];
 
 export interface Collection {

@@ -23,12 +23,9 @@ export function AppHeader() {
   return (
     <header className="border-border/60 bg-background/80 sticky top-0 z-40 border-b backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Link href="/dashboard" className="flex items-center gap-2">
-          <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg">
-            <MapPin className="size-4" />
-          </span>
-          <span className="text-lg font-semibold tracking-tight">LankaMate</span>
-        </Link>
+   <Link href="/dashboard">
+  <img src="/logo-horizontal.svg" alt="LankaMate" className="h-8 w-auto" />
+</Link>
 
         <nav className="hidden items-center gap-1 md:flex">
           {NAV.map((item) => {

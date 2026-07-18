@@ -103,12 +103,11 @@ export function MarketingFooter() {
         <div className="grid gap-10 lg:grid-cols-6">
           {/* Brand + newsletter */}
           <div className="lg:col-span-2">
-            <div className="flex items-center gap-2">
-              <span className="bg-primary flex size-9 items-center justify-center rounded-xl text-white">
-                <MapPin className="size-5" />
-              </span>
-              <span className="text-xl font-bold text-white">LankaMate</span>
-            </div>
+        <img
+              src="/logo-horizontal-white.svg"
+              alt="LankaMate"
+              className="h-9 w-auto"
+            />
 
             <p className="mt-4 max-w-xs text-sm">
               Your intelligent travel companion for Sri Lanka — planning,

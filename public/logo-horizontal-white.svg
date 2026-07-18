@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" width="260" height="64" role="img" aria-label="LankaMate">
+  <title>LankaMate</title>
+  <g>
+    <path
+      d="M32 5
+         C 44 5 53 14.5 53 27
+         C 53 40 43 50.5 32 59
+         C 21 50.5 11 40 11 27
+         C 11 14.5 20 5 32 5 Z"
+      fill="#FFFFFF"/>
+    <circle cx="32" cy="26" r="7.5" fill="#0F766E"/>
+    <circle cx="32" cy="26" r="3.5" fill="#D97706"/>
+  </g>
+  <text
+    x="68" y="41"
+    font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif"
+    font-size="27"
+    font-weight="700"
+    letter-spacing="-0.8"
+    fill="#FFFFFF">Lanka<tspan fill="#D97706">Mate</tspan></text>
+</svg>

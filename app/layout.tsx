@@ -8,8 +8,11 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "LankaMate — Your AI Travel Companion for Sri Lanka",
-  description:
-    "An intelligent, context-aware AI travel companion for exploring Sri Lanka.",
+  description: "An intelligent, context-aware AI travel companion for exploring Sri Lanka.",
+  icons: {
+    icon: "/favicon.svg",
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({

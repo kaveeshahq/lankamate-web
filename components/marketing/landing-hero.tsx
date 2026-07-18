@@ -1,12 +1,129 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Search, MapPin, Calendar, Star, Cloud, Sparkles } from "lucide-react";
+import {
+  Search,
+  MapPin,
+  Calendar,
+  Star,
+  Cloud,
+  CloudDrizzle,
+  CloudFog,
+  CloudLightning,
+  CloudRain,
+  CloudSnow,
+  CloudSun,
+  SunMedium,
+  Sparkles,
+} from "lucide-react";
 import { HERO_IMAGE } from "@/features/landing/contants/hero-image";
 
+const COLOMBO_LATITUDE = 6.9271;
+const COLOMBO_LONGITUDE = 79.8612;
+const WEATHER_REFRESH_MS = 10 * 60 * 1000;
+
+type WeatherState = {
+  temperature: number;
+  description: string;
+  icon: typeof Cloud;
+};
+
+function getWeatherDetails(
+  code: number,
+): Pick<WeatherState, "description" | "icon"> {
+  if (code === 0) {
+    return { description: "Clear", icon: SunMedium };
+  }
+
+  if (code === 1 || code === 2) {
+    return { description: "Mostly clear", icon: CloudSun };
+  }
+
+  if (code === 3) {
+    return { description: "Overcast", icon: Cloud };
+  }
+
+  if (code === 45 || code === 48) {
+    return { description: "Foggy", icon: CloudFog };
+  }
+
+  if ([51, 53, 55, 56, 57].includes(code)) {
+    return { description: "Drizzle", icon: CloudDrizzle };
+  }
+
+  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
+    return { description: "Rainy", icon: CloudRain };
+  }
+
+  if ([71, 73, 75, 77, 85, 86].includes(code)) {
+    return { description: "Snowy", icon: CloudSnow };
+  }
+
+  if ([95, 96, 99].includes(code)) {
+    return { description: "Stormy", icon: CloudLightning };
+  }
+
+  return { description: "Mild", icon: Cloud };
+}
+
 export function LandingHero() {
+  const [weather, setWeather] = useState<WeatherState | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadWeather = async () => {
+      try {
+        const response = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${COLOMBO_LATITUDE}&longitude=${COLOMBO_LONGITUDE}&current=temperature_2m,weather_code&timezone=Asia%2FColombo`,
+        );
+
+        if (!response.ok) {
+          throw new Error("Weather request failed");
+        }
+
+        const data: {
+          current?: { temperature_2m?: number; weather_code?: number };
+        } = await response.json();
+
+        if (!active || !data.current) {
+          return;
+        }
+
+        const details = getWeatherDetails(data.current.weather_code ?? 0);
+
+        setWeather({
+          temperature: Math.round(data.current.temperature_2m ?? 0),
+          description: details.description,
+          icon: details.icon,
+        });
+      } catch {
+        if (!active) {
+          return;
+        }
+
+        setWeather({
+          temperature: 29,
+          description: "Sunny",
+          icon: SunMedium,
+        });
+      }
+    };
+
+    void loadWeather();
+    const intervalId = window.setInterval(loadWeather, WEATHER_REFRESH_MS);
+
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
+  }, []);
+
+  const WeatherIcon = weather?.icon ?? Cloud;
+
   return (
     <section className="relative flex min-h-screen items-center overflow-hidden">
       <Image
@@ -18,8 +135,8 @@ export function LandingHero() {
         sizes="100vw"
       />
 
-      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/70" />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-b from-black/50 via-black/30 to-black/70" />
+      <div className="absolute inset-0 bg-linear-to-r from-black/60 to-transparent" />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-24">
         <div className="max-w-2xl">
@@ -29,7 +146,7 @@ export function LandingHero() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-md"
           >
-            <Sparkles className="size-4 text-secondary" />
+            {/* <Sparkles className="size-4 text-secondary" /> */}
             AI-powered travel planning
           </motion.div>
 
@@ -50,7 +167,7 @@ export function LandingHero() {
             transition={{ duration: 0.7, delay: 0.3 }}
             className="mt-6 max-w-lg text-lg text-white/85 sm:text-xl"
           >
-            From golden beaches to misty tea country — your intelligent local
+            From golden beaches to misty tea country , your intelligent local
             guide crafts every day of the journey, just for you.
           </motion.p>
 
@@ -64,14 +181,16 @@ export function LandingHero() {
               <MapPin className="text-primary size-5 shrink-0" />
               <input
                 placeholder="Where to? Try 'Ella' or 'Galle'"
-                className="text-foreground placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none"
+                style={{ color: "var(--foreground)" }}
+                className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none"
               />
             </div>
             <div className="border-border/60 flex items-center gap-2 border-t px-3 py-2 sm:border-l sm:border-t-0">
               <Calendar className="text-primary size-5 shrink-0" />
               <input
                 placeholder="When?"
-                className="text-foreground placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none sm:w-28"
+                style={{ color: "var(--foreground)" }}
+                className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none sm:w-28"
               />
             </div>
             <Link
@@ -95,9 +214,6 @@ export function LandingHero() {
             >
               Plan my trip with AI
             </Link>
-            <span className="text-sm text-white/80">
-              Free · No credit card needed
-            </span>
           </motion.div>
         </div>
       </div>
@@ -110,11 +226,15 @@ export function LandingHero() {
       >
         <div className="flex items-center gap-3 rounded-2xl bg-white/90 p-4 shadow-xl backdrop-blur-md">
           <span className="bg-secondary/15 text-secondary flex size-11 items-center justify-center rounded-xl">
-            <Cloud className="size-5" />
+            <WeatherIcon className="size-5" />
           </span>
           <div>
             <p className="text-muted-foreground text-xs">Colombo now</p>
-            <p className="text-foreground font-semibold">29°C · Sunny</p>
+            <p className="text-foreground font-semibold">
+              {weather
+                ? `${weather.temperature}°C · ${weather.description}`
+                : "Loading weather..."}
+            </p>
           </div>
         </div>
       </motion.div>
@@ -125,15 +245,7 @@ export function LandingHero() {
         transition={{ duration: 0.8, delay: 0.75 }}
         className="absolute bottom-28 right-16 z-10 hidden xl:block"
       >
-        <div className="flex items-center gap-3 rounded-2xl bg-white/90 p-4 shadow-xl backdrop-blur-md">
-          <span className="bg-accent/15 text-accent flex size-11 items-center justify-center rounded-xl">
-            <Star className="size-5 fill-current" />
-          </span>
-          <div>
-            <p className="text-foreground font-semibold">4.9 · Ella Rock</p>
-            <p className="text-muted-foreground text-xs">2,400+ travellers</p>
-          </div>
-        </div>
+    
       </motion.div>
 
       <motion.div
