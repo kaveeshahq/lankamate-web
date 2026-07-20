@@ -1,6 +1,6 @@
 "use client";
 
-import { use } from "react";
+import { use , useState} from "react";
 import { motion } from "framer-motion";
 import {
   Calendar,
@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   RefreshCw,
   Download,
+  Copy, Check,
 } from "lucide-react";
 import Link from "next/link";
 import { useTrip } from "@/features/trips/hooks/use-trips";
@@ -23,6 +24,8 @@ import {
 import { GeneratePanel } from "@/features/itinerary/components/generate-panel";
 import { DayTabs } from "@/features/itinerary/components/day-tabs";
 import { exportItineraryPdf } from "@/features/itinerary/utils/export-pdf";
+import { toast } from "sonner";
+import { itineraryToText } from "@/features/itinerary/utils/itinerary-text";
 
 export default function TripDetailPage({
   params,
@@ -33,6 +36,20 @@ export default function TripDetailPage({
   const { data: trip, isLoading: tripLoading } = useTrip(id);
   const { data: itinerary, isLoading: itinLoading } = useItinerary(id);
   const generate = useGenerateItinerary(id);
+
+  const [copied, setCopied] = useState(false);
+
+  const copyItinerary = async () => {
+    if (!trip || !itinerary) return;
+    try {
+      await navigator.clipboard.writeText(itineraryToText(trip, itinerary));
+      setCopied(true);
+      toast.success("Itinerary copied — paste it anywhere");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Couldn't copy. Try the PDF download instead.");
+    }
+  };
 
   if (tripLoading) {
     return (
@@ -125,16 +142,27 @@ export default function TripDetailPage({
 </Link>
 
       <div className="mt-10">
-  <div className="mb-6 flex items-center justify-between">
+<div className="mb-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold tracking-tight">Your itinerary</h2>
           {hasItinerary && !generate.isPending && (
             <div className="flex items-center gap-4">
+              <button
+                onClick={copyItinerary}
+                className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
+              >
+                {copied ? (
+                  <Check className="text-accent size-4" />
+                ) : (
+                  <Copy className="size-4" />
+                )}
+                {copied ? "Copied" : "Copy"}
+              </button>
               <button
                 onClick={() => exportItineraryPdf(trip, itinerary!)}
                 className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
               >
                 <Download className="size-4" />
-                Download PDF
+                PDF
               </button>
               <button
                 onClick={() => generate.mutate()}
