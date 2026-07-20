@@ -8,6 +8,7 @@ import {
   Wallet,
   ArrowLeft,
   RefreshCw,
+  Download,
 } from "lucide-react";
 import Link from "next/link";
 import { useTrip } from "@/features/trips/hooks/use-trips";
@@ -21,6 +22,7 @@ import {
 } from "@/features/itinerary/hooks/use-itinerary";
 import { GeneratePanel } from "@/features/itinerary/components/generate-panel";
 import { DayTabs } from "@/features/itinerary/components/day-tabs";
+import { exportItineraryPdf } from "@/features/itinerary/utils/export-pdf";
 
 export default function TripDetailPage({
   params,
@@ -123,16 +125,25 @@ export default function TripDetailPage({
 </Link>
 
       <div className="mt-10">
-        <div className="mb-6 flex items-center justify-between">
+  <div className="mb-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold tracking-tight">Your itinerary</h2>
           {hasItinerary && !generate.isPending && (
-            <button
-              onClick={() => generate.mutate()}
-              className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium"
-            >
-              <RefreshCw className="size-4" />
-              Regenerate
-            </button>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => exportItineraryPdf(trip, itinerary!)}
+                className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
+              >
+                <Download className="size-4" />
+                Download PDF
+              </button>
+              <button
+                onClick={() => generate.mutate()}
+                className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
+              >
+                <RefreshCw className="size-4" />
+                Regenerate
+              </button>
+            </div>
           )}
         </div>
 
