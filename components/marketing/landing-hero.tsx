@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Search,
   MapPin,
@@ -18,9 +18,9 @@ import {
   CloudSun,
   SunMedium,
   Sparkles,
-} from "lucide-react";
-import { HERO_IMAGE } from "@/features/landing/contants/hero-image";
+} from "lucide-react";import { HERO_SLIDES } from "@/features/landing/contants/hero-image";
 
+const INTERVAL = 6000;
 const COLOMBO_LATITUDE = 6.9271;
 const COLOMBO_LONGITUDE = 79.8612;
 const WEATHER_REFRESH_MS = 10 * 60 * 1000;
@@ -70,7 +70,22 @@ function getWeatherDetails(
 }
 
 export function LandingHero() {
-  const [weather, setWeather] = useState<WeatherState | null>(null);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  const go = useCallback((i: number) => {
+    setIndex((i + HERO_SLIDES.length) % HERO_SLIDES.length);
+  }, []);
+
+  useEffect(() => {
+    if (paused) return;
+    const t = setInterval(() => go(index + 1), INTERVAL);
+    return () => clearInterval(t);
+  }, [index, paused, go]);
+
+  const slide = HERO_SLIDES[index];
+
+    const [weather, setWeather] = useState<WeatherState | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -125,52 +140,64 @@ export function LandingHero() {
   const WeatherIcon = weather?.icon ?? Cloud;
 
   return (
-    <section className="relative flex min-h-screen items-center overflow-hidden">
-      <Image
-        src={HERO_IMAGE}
-        alt="Sigiriya rock fortress rising over the Sri Lankan jungle at sunrise"
-        fill
-        priority
-        className="object-cover"
-        sizes="100vw"
-      />
+    <section
+      className="relative flex min-h-screen items-center overflow-hidden"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      {/* Crossfading background */}
+      <AnimatePresence mode="sync">
+        <motion.div
+          key={slide.id}
+          initial={{ opacity: 0, scale: 1.06 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ opacity: { duration: 1 }, scale: { duration: 7, ease: "linear" } }}
+          className="absolute inset-0"
+        >
+          <Image
+            src={slide.image}
+            alt={slide.alt}
+            fill
+            priority={index === 0}
+            className="object-cover"
+            sizes="100vw"
+          />
+        </motion.div>
+      </AnimatePresence>
 
-      <div className="absolute inset-0 bg-linear-to-b from-black/50 via-black/30 to-black/70" />
-      <div className="absolute inset-0 bg-linear-to-r from-black/60 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/70" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent" />
 
+      {/* Content */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-24">
         <div className="max-w-2xl">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-md"
-          >
-            {/* <Sparkles className="size-4 text-secondary" /> */}
-            AI-powered travel planning
-          </motion.div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={slide.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.5 }}
+            >
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-md">
+                <Sparkles className="text-secondary size-4" />
+                {slide.eyebrow}
+              </div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="text-5xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl"
-          >
-            Discover the
-            <br />
-            real <span className="text-secondary">Sri Lanka</span>
-          </motion.h1>
+              <h1 className="text-5xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl">
+                {slide.headline}
+                <br />
+                <span className="text-secondary">{slide.highlight}</span>
+              </h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.3 }}
-            className="mt-6 max-w-lg text-lg text-white/85 sm:text-xl"
-          >
-            From golden beaches to misty tea country , your intelligent local
-            guide crafts every day of the journey, just for you.
-          </motion.p>
+              <p className="mt-6 max-w-lg text-lg text-white/85 sm:text-xl">
+                {slide.body}
+              </p>
+            </motion.div>
+          </AnimatePresence>
 
+          {/* Search bar — stays put across slides */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -181,16 +208,14 @@ export function LandingHero() {
               <MapPin className="text-primary size-5 shrink-0" />
               <input
                 placeholder="Where to? Try 'Ella' or 'Galle'"
-                style={{ color: "var(--foreground)" }}
-                className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none"
+                className="text-foreground placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none"
               />
             </div>
             <div className="border-border/60 flex items-center gap-2 border-t px-3 py-2 sm:border-l sm:border-t-0">
               <Calendar className="text-primary size-5 shrink-0" />
               <input
                 placeholder="When?"
-                style={{ color: "var(--foreground)" }}
-                className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none sm:w-28"
+                className="text-foreground placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none sm:w-28"
               />
             </div>
             <Link
@@ -214,10 +239,32 @@ export function LandingHero() {
             >
               Plan my trip with AI
             </Link>
+          
           </motion.div>
+
+          {/* Slide indicators */}
+          <div className="mt-10 flex items-center gap-2">
+            {HERO_SLIDES.map((s, i) => (
+              <button
+                key={s.id}
+                onClick={() => go(i)}
+                aria-label={`Show slide ${i + 1}`}
+                className="group py-2"
+              >
+                <span
+                  className={`block h-1 rounded-full transition-all duration-500 ${
+                    i === index
+                      ? "bg-secondary w-10"
+                      : "w-5 bg-white/40 group-hover:bg-white/70"
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
+      {/* Floating cards */}
       <motion.div
         initial={{ opacity: 0, x: 30 }}
         animate={{ opacity: 1, x: 0 }}
@@ -226,9 +273,9 @@ export function LandingHero() {
       >
         <div className="flex items-center gap-3 rounded-2xl bg-white/90 p-4 shadow-xl backdrop-blur-md">
           <span className="bg-secondary/15 text-secondary flex size-11 items-center justify-center rounded-xl">
-            <WeatherIcon className="size-5" />
+            <Cloud className="size-5" />
           </span>
-          <div>
+                 <div>
             <p className="text-muted-foreground text-xs">Colombo now</p>
             <p className="text-foreground font-semibold">
               {weather
@@ -245,7 +292,6 @@ export function LandingHero() {
         transition={{ duration: 0.8, delay: 0.75 }}
         className="absolute bottom-28 right-16 z-10 hidden xl:block"
       >
-    
       </motion.div>
 
       <motion.div

@@ -4,15 +4,11 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Clock, ArrowRight } from "lucide-react";
 import { STORIES } from "@/features/landing/data/stories";
-import { useAuthStore } from "@/store/auth-store";
 import { SmartImage } from "./smart-image";
 
 export function StoriesSection() {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const href = isAuthenticated ? "/trips/new" : "/register";
-
   const featured = STORIES.find((s) => s.featured) ?? STORIES[0];
-  const rest = STORIES.filter((s) => s.id !== featured.id).slice(0, 4);
+  const rest = STORIES.filter((s) => s.slug !== featured.slug).slice(0, 4);
 
   return (
     <section id="guides" className="mx-auto max-w-7xl px-6 py-24">
@@ -22,11 +18,11 @@ export function StoriesSection() {
             Travel stories
           </p>
           <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-            Guides & inspiration
+            Guides &amp; inspiration
           </h2>
         </div>
         <Link
-          href={href}
+          href="/guides"
           className="text-primary hover:text-primary/80 inline-flex items-center gap-1 text-sm font-semibold"
         >
           All stories
@@ -43,7 +39,7 @@ export function StoriesSection() {
           transition={{ duration: 0.5 }}
         >
           <Link
-            href={href}
+            href={`/guides/${featured.slug}`}
             className="group relative block h-full min-h-[26rem] overflow-hidden rounded-3xl"
           >
             <SmartImage
@@ -79,14 +75,14 @@ export function StoriesSection() {
         <div className="grid gap-4 sm:grid-cols-2">
           {rest.map((story, i) => (
             <motion.article
-              key={story.id}
+              key={story.slug}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.4, delay: i * 0.08 }}
             >
               <Link
-                href={href}
+                href={`/guides/${story.slug}`}
                 className="group bg-card block h-full overflow-hidden rounded-2xl border transition-all hover:shadow-lg"
               >
                 <div className="relative h-32 overflow-hidden">

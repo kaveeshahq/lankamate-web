@@ -81,7 +81,7 @@ export function TestimonialsSection() {
         </div>
 
         {/* Traveller photo grid */}
-        <div className="mt-20">
+        {/* <div className="mt-20">
           <div className="mb-8 text-center">
             <h3 className="text-2xl font-bold tracking-tight">
               #LankaMate moments
@@ -111,7 +111,7 @@ export function TestimonialsSection() {
               </motion.div>
             ))}
           </div>
-        </div>
+        </div> */}
       </div>
     </section>
   );
